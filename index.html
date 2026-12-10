@@ -37,6 +37,7 @@ header h1{font-size:34px;color:var(--onF)}header small{display:block;font:13px J
 .wave{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:34px;display:block}
 .datenav{margin-left:auto;display:flex;align-items:center;gap:4px}
 .datenav button{background:transparent;color:var(--onF);border:1px solid #ffffff55;width:42px;height:42px;border-radius:22px;font-size:20px;cursor:pointer}
+.datenav #themeBtn{border:0;opacity:.8;margin-right:6px;display:flex;align-items:center;justify-content:center}
 .datenav span{font:500 15px Jost;min-width:76px;text-align:center;white-space:nowrap}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs button{flex:1;max-width:190px;background:none;border:0;color:var(--mut);font:500 13px Jost;padding:8px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;min-height:60px}
@@ -172,7 +173,7 @@ details summary{cursor:pointer;font:600 20px "Cormorant Garamond",serif;min-heig
  <div class="wrap">
   <svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="116" fill="#5c240e"/><g fill="none" stroke="#F3E6CF" stroke-linecap="round" stroke-linejoin="round"><path d="M110 272C136 270 200 279 258 278 318 277 372 268 402 272" stroke-width="20"/><path d="M122 282C128 360 180 404 256 406 334 404 384 358 390 282" stroke-width="20"/><path d="M206 420C236 428 280 428 308 419" stroke-width="16"/><path d="M256 270C252 236 262 200 256 150" stroke-width="16"/><path d="M254 214C214 214 184 186 176 142 222 140 250 170 254 214Z" fill="#9D9167" stroke-width="14"/><path d="M258 182C294 168 326 136 336 96 294 98 264 130 258 182Z" fill="#9D9167" stroke-width="14"/></g></svg>
   <h1>Raiz <small>diário de nutrição</small></h1>
-  <div class="datenav"><button id="prev" aria-label="Dia anterior">‹</button><span id="dlabel">Hoje</span><button id="next" aria-label="Próximo dia">›</button></div>
+  <div class="datenav"><button id="themeBtn" aria-label="Alternar tema claro e escuro" title="Alternar tema"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button><button id="prev" aria-label="Dia anterior">‹</button><span id="dlabel">Hoje</span><button id="next" aria-label="Próximo dia">›</button></div>
  </div>
  <svg class="wave" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22C150 2 300 38 480 24S820 0 1000 18 1150 30 1200 20V40H0z" fill="var(--bg)"/></svg>
 </header>
@@ -219,6 +220,7 @@ details summary{cursor:pointer;font:600 20px "Cormorant Garamond",serif;min-heig
  <div class="wrap">
   <h2 id="addTitle">Registrar <em>refeição</em></h2>
   <div class="card" id="favPick" hidden><h3>Favoritas</h3><p class="note" style="margin:2px 0 8px">Toque para preencher o formulário. O × remove a favorita.</p><div class="chips" id="favs2"></div></div>
+  <div class="card" id="yPick" hidden><h3 id="yTitle"></h3><p class="note" style="margin:2px 0 8px">Toque para preencher o formulário com os mesmos itens.</p><div class="chips" id="yest"></div></div>
   <div class="card">
    <div class="seg" id="mtype"></div>
    <div class="row">
@@ -231,7 +233,7 @@ details summary{cursor:pointer;font:600 20px "Cormorant Garamond",serif;min-heig
   </div>
   <div class="card">
    <h3>Ingredientes e produtos</h3>
-   <p class="note">Digite o nome (sugestões aparecem para alimentos comuns), a quantidade em gramas, ml ou unidades. Os valores nutricionais podem ser ajustados à mão.</p>
+   <p class="note">Digite o nome (sugestões aparecem para alimentos comuns), a quantidade em gramas, ml ou unidades. Em “un” usamos pesos médios aproximados: ovo e pão francês 50 g, banana 70 g, maçã 130 g, fatia de muçarela 20 g, de minas 30 g. Os valores nutricionais podem ser ajustados à mão.</p>
    <datalist id="foods"></datalist>
    <div class="items" id="items"></div>
    <div class="flex" style="margin-top:12px">
@@ -258,6 +260,13 @@ details summary{cursor:pointer;font:600 20px "Cormorant Garamond",serif;min-heig
    <textarea id="mnote" placeholder="Ex.: muita fome, comi rápido, restaurante"></textarea>
    <div class="flex" style="margin-top:16px"><button class="btn" id="save">Salvar refeição</button><button class="btn ghost" id="cancel">Cancelar</button></div>
   </div>
+  <details class="card" id="mineBox"><summary style="font-size:20px">Meus alimentos</summary>
+   <p class="note">O que você salvar aqui aparece nas sugestões do campo Item. Toque num alimento para editar.</p>
+   <div class="chips" id="mine"></div>
+   <label for="myName">Nome</label><input id="myName" placeholder="Ex.: bolo de banana da casa">
+   <div class="row"><div><label for="myUnit">Valores por 100</label><select id="myUnit"><option>g</option><option>ml</option></select></div><div><label for="myK">kcal</label><input id="myK" type="number" inputmode="decimal" min="0"></div><div><label for="myP">Proteína (g)</label><input id="myP" type="number" inputmode="decimal" min="0"></div><div><label for="myC">Carboidrato (g)</label><input id="myC" type="number" inputmode="decimal" min="0"></div><div><label for="myG">Gordura (g)</label><input id="myG" type="number" inputmode="decimal" min="0"></div><div><label for="myW">Peso de 1 un (opcional)</label><input id="myW" type="number" inputmode="decimal" min="0"></div></div>
+   <div class="flex" style="margin-top:12px"><button class="btn sm" id="mySave">Salvar alimento</button></div>
+  </details>
  </div>
 </section>
 
@@ -331,6 +340,7 @@ details summary{cursor:pointer;font:600 20px "Cormorant Garamond",serif;min-heig
    </div>
    <label for="pprefs">Preferências e restrições (opcional)</label>
    <textarea id="pprefs" placeholder="Ex.: não gosto de peixe, sem lactose, almoço no trabalho"></textarea>
+   <label class="flex" style="color:var(--ink)"><input type="checkbox" id="psnacks" style="width:22px;min-height:22px"> Incluir lanches no cardápio</label>
    <div class="flex" style="margin-top:14px"><button class="btn" id="genPlan" disabled><svg><use href="#i-spark"/></svg>Criar meu plano</button><span class="note" id="gnote"></span></div>
   </div>
   <div id="planOut"></div>
@@ -348,13 +358,26 @@ details summary{cursor:pointer;font:600 20px "Cormorant Garamond",serif;min-heig
    <label class="flex" style="color:var(--ink)"><input type="checkbox" id="withPh" checked style="width:22px;min-height:22px"> Incluir fotos no PDF</label>
    <div class="flex" style="margin-top:14px"><button class="btn" id="pdfBtn"><svg><use href="#i-pdf"/></svg>Gerar PDF</button><span class="note" id="pdfNote"></span></div>
   </div>
+  <div class="card" id="avgCard" hidden><h3>Média diária</h3><div class="stats" id="ravg" style="margin-top:8px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))"></div><p class="note" id="avgNote"></p></div>
   <div class="card"><h3>Resumo do período</h3><div class="scroll"><table id="rtab"></table></div></div>
   <div class="card"><h3>Padrões: humor, sono e treino</h3><p class="note" style="margin:4px 0 8px">Compara suas médias de calorias e proteína em dias diferentes. Fica mais útil depois de duas semanas de registros.</p><div class="scroll"><table id="patt"></table></div><div id="pattTxt"></div></div>
   <div class="card">
    <h3>Backup dos seus dados</h3>
-   <p>Salve uma cópia de tudo (refeições com fotos em miniatura, água, peso, medidas e plano) num arquivo. Guarde no iCloud Drive ou no Google Drive. Para recuperar, use “Restaurar backup”: os registros do arquivo são somados aos que já estão no app.</p>
-   <div class="flex"><button class="btn" id="bkSave">Baixar backup</button><div class="drop" style="padding:10px 18px;border-radius:999px;display:inline-flex;align-items:center;min-height:46px"><span>Restaurar backup</span><input type="file" id="bkLoad" accept=".json,application/json" aria-label="Restaurar backup"></div></div>
+   <p>Salve uma cópia de tudo (refeições com fotos em miniatura, água, peso, medidas e plano) num arquivo. Guarde no iCloud Drive ou no Google Drive. Para recuperar, use “Restaurar backup”: os registros do arquivo são somados aos que já estão no app. As medidas do corpo só são trocadas se as do arquivo forem mais recentes ou se você confirmar.</p>
+   <div class="flex"><button class="btn" id="bkSave">Baixar backup</button><div class="drop" style="padding:10px 18px;border-radius:999px;display:inline-flex;align-items:center;min-height:46px"><span>Restaurar backup</span><input type="file" id="bkLoad" accept=".json,application/json" aria-label="Restaurar backup"></div><div class="drop" style="padding:10px 18px;border-radius:999px;display:inline-flex;align-items:center;min-height:46px"><span>Mesclar backup</span><input type="file" id="bkMerge" accept=".json,application/json" aria-label="Mesclar backup"></div></div>
    <p class="note" id="bkNote"></p>
+   <div id="fsBox" hidden>
+    <div class="flex"><button class="btn ghost" id="fsLink">Vincular arquivo no PC (auto-save)</button><button class="btn alt sm" id="fsAuth" hidden>Reautorizar</button></div>
+    <p class="note" id="fsNote">O arquivo escolhido passa a ser regravado com os dados do app. Para trazer dados de um arquivo antigo, use antes “Mesclar backup”.</p>
+   </div>
+  </div>
+  <div class="card">
+   <h3>Sincronizar nuvem (GitHub)</h3>
+   <p>Guarda o backup num Gist secreto da sua conta. O token fica só neste navegador. Quem tiver o link do Gist consegue ver o conteúdo, então não compartilhe o ID.</p>
+   <label for="ghToken">Token (precisa só da permissão gist)</label><input type="password" id="ghToken" placeholder="ghp_..." autocomplete="off">
+   <label for="ghGist">ID do Gist (deixe vazio para criar um novo)</label><input id="ghGist" autocomplete="off">
+   <div class="flex" style="margin-top:12px"><button class="btn" id="ghSync">Sincronizar</button><button class="btn ghost sm" id="ghCopy" hidden>Copiar ID</button></div>
+   <p class="note" id="ghNote"></p>
   </div>
   <div class="card">
    <h3>Backup no iPhone com o app Atalhos</h3>
@@ -395,6 +418,8 @@ details summary{cursor:pointer;font:600 20px "Cormorant Garamond",serif;min-heig
 {
 // ---------- dados de referência (por 100 g ou 100 ml; valores aproximados, base TACO e rótulos comuns) ----------
 const FOODS=[["Arroz branco cozido",128,2.5,28.1,.2],["Arroz integral cozido",124,2.6,25.8,1],["Feijão carioca cozido",76,4.8,13.6,.5],["Feijão preto cozido",77,4.5,14,.5],["Peito de frango grelhado",159,32,0,2.5],["Carne bovina (patinho) grelhada",219,35.9,0,7.3],["Carne moída refogada",212,26.7,0,10.9],["Filé de tilápia grelhado",128,26,0,2.7],["Salmão grelhado",211,23,0,13],["Ovo cozido",146,13.3,.6,9.5],["Ovo frito",240,15.6,1.2,18.6],["Pão francês",300,8,58.6,3.1],["Pão de forma integral",253,9.4,49.9,3.7],["Tapioca (goma hidratada)",240,0,60,0],["Cuscuz de milho cozido",113,2.2,25.3,.7],["Macarrão cozido",135,4.5,28,.7],["Batata cozida",52,1.2,11.9,0],["Batata-doce cozida",77,.6,18.4,.1],["Mandioca cozida",125,.6,30.1,.3],["Banana prata",98,1.3,26,.1],["Maçã",56,.3,15.2,0],["Mamão papaia",40,.5,10.4,.1],["Morango",30,.9,6.8,.3],["Abacate",96,1.2,6,8.4],["Alface",11,1.3,1.7,.2],["Tomate",15,1.1,3.1,.2],["Brócolis cozido",25,2.1,4.4,.5],["Cenoura crua",34,1.3,7.7,.2],["Leite integral (ml)",61,3.2,4.6,3.3],["Leite desnatado (ml)",35,3.4,5,.1],["Iogurte natural",51,4.1,1.9,3],["Queijo minas frescal",264,17.4,3.2,20.2],["Queijo muçarela",330,22.6,3,25.2],["Requeijão",257,9.6,2.4,23.4],["Manteiga",726,.4,.1,82.4],["Azeite de oliva (ml)",884,0,0,100],["Aveia em flocos",394,13.9,66.6,8.5],["Granola",420,10,66,13],["Pasta de amendoim",588,25,20,50],["Castanha-do-pará",643,14.5,15.1,63.5],["Whey protein",400,78,9,6],["Açúcar",387,0,99.5,0],["Mel",309,0,84,0],["Café sem açúcar (ml)",2,.1,.3,0],["Suco de laranja (ml)",45,.7,10.4,.2],["Refrigerante (ml)",42,0,10.6,0],["Cerveja (ml)",41,.3,3.3,0],["Chocolate ao leite",540,7.2,59.6,30.3],["Pizza muçarela",270,11,28,12],["Hambúrguer bovino",260,17,4,20]];
+// peso médio aproximado de 1 unidade (g); no queijo, 1 un = 1 fatia
+const UNW={"Ovo cozido":50,"Ovo frito":50,"Pão francês":50,"Banana prata":70,"Maçã":130,"Queijo muçarela":20,"Queijo minas frescal":30};
 const TYPES=[["cafe","Café da manhã"],["almoco","Almoço"],["lanche","Lanche"],["jantar","Jantar"]];
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -411,10 +436,30 @@ $("#foods").innerHTML=FOODS.map(f=>`<option value="${esc(f[0])}">`).join("");
 const S={rows:new Map(),col:null,assets:null,sample:null,downloads:null};
 const LS="raiz-v1";
 const lsLoad=()=>{try{return JSON.parse(localStorage.getItem(LS)||"{}")}catch{return{}}};
-const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify(Object.fromEntries(S.rows)))}catch{}};
-for(const[k,v]of Object.entries(lsLoad()))S.rows.set(k,v);
-async function put(k,v){v.key=k;S.rows.set(k,v);lsSave();if(S.col){try{await S.col.doc(k).set(v)}catch(e){toast("Salvo só neste aparelho (sem conexão com a conta)")}}}
-async function del(k){S.rows.delete(k);lsSave();if(S.col){try{await S.col.doc(k).delete()}catch{}}}
+const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify(Object.fromEntries(S.rows)));return true}catch{return false}};
+// no navegador: IndexedDB (um registro por chave); localStorage só se o IndexedDB não abrir
+let idb=null;
+const idbOpen=()=>new Promise((res,rej)=>{const rq=indexedDB.open("raiz",1);let late=false;const tm=setTimeout(()=>{late=true;rej()},4000);
+ rq.onupgradeneeded=()=>rq.result.createObjectStore("rows");
+ rq.onsuccess=()=>{clearTimeout(tm);late?rq.result.close():res(rq.result)};
+ rq.onerror=()=>{clearTimeout(tm);rej(rq.error)}});
+// resolve só depois que a transação foi gravada
+const idbTx=(mode,fn)=>new Promise((res,rej)=>{const t=idb.transaction("rows",mode);let out;t.oncomplete=()=>res(out);t.onabort=()=>rej(t.error);try{out=fn(t.objectStore("rows"))}catch(e){t.abort();rej(e)}});
+async function persist(fn){autoSave();if(!idb)return lsSave();try{await idbTx("readwrite",fn);return true}catch{return false}}
+async function loadLocal(){
+ const old=Object.entries(lsLoad());
+ try{idb=await idbOpen();
+  const[ks,vs]=await idbTx("readonly",s=>[s.getAllKeys(),s.getAll()]);ks.result.forEach((k,i)=>S.rows.set(k,vs.result[i]));
+  // importa o "raiz-v1" e só apaga o original depois de gravado
+  if(old.length){await idbTx("readwrite",s=>{for(const[k,v]of old)s.put(v,k)});localStorage.removeItem(LS)}}
+ catch{idb=null}
+ for(const[k,v]of old)S.rows.set(k,v)}
+// exclusões: um registro só, que viaja no backup. valor > 0 = apagado em; < 0 = recriado em
+const tombs=()=>({...S.rows.get("deleted")?.keys});
+const saveTombs=keys=>put("deleted",{kind:"deleted",keys});
+async function put(k,v){if(S.rows.get("deleted")?.keys[k]>0)saveTombs({...tombs(),[k]:-Date.now()});v.key=k;S.rows.set(k,v);if(!await persist(s=>s.put(v,k)))toast("Não consegui salvar neste aparelho");if(S.col){try{await S.col.doc(k).set(v)}catch(e){toast("Salvo só neste aparelho (sem conexão com a conta)")}}}
+// mark=false: a exclusão veio de outro aparelho (ou é o jejum atual, que reusa a mesma chave)
+async function del(k,mark=k!=="fast-current"){if(mark)saveTombs({...tombs(),[k]:Date.now()});S.rows.delete(k);await persist(s=>s.delete(k));if(S.col){try{await S.col.doc(k).delete()}catch{}}}
 const rows=kind=>[...S.rows.values()].filter(r=>r.kind===kind);
 const profile=()=>S.rows.get("profile")||{kind:"profile",sex:"m",act:"1.375",goal:"-500"};
 
@@ -437,7 +482,7 @@ const dayTot=d=>sumItems(dayMeals(d).flatMap(m=>m.items||[]));
 
 // ---------- navegação ----------
 function go(v){$$("section.view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));$$("nav.tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.go===v));
- if(v==="add"&&!editing)newDraft();if(v==="rel")renderRel();if(v==="corpo")renderBody();if(v==="plano")renderPlan();if(v==="rel")lastBk();scrollTo(0,0)}
+ if(v==="add"&&!editing)newDraft();if(v==="rel"){renderRel();lastBk()}if(v==="corpo")renderBody();if(v==="plano")renderPlan();scrollTo(0,0)}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){if(b.dataset.go==="add")editing=null;go(b.dataset.go)}});
 $("#prev").onclick=()=>{day=addDays(day,-1);renderDay()};
 $("#next").onclick=()=>{day=addDays(day,1);renderDay()};
@@ -471,25 +516,33 @@ function toastUndo(){const m=$("#msg");m.innerHTML='Refeição apagada. <button 
 // ---------- REGISTRAR ----------
 function guessType(){const h=new Date().getHours();return h<10?"cafe":h<15?"almoco":h<18?"lanche":"jantar"}
 function newDraft(){const n=new Date();draft={kind:"meal",type:guessType(),date:day,time:`${pad(n.getHours())}:${pad(n.getMinutes())}`,items:[{name:"",qty:100,unit:"g",kcal:0,p:0,c:0,g:0}],note:"",thumb:"",assetId:""};fillForm()}
-function fillForm(){refreshFoods();renderFavs();$("#bcPanel").hidden=true;$("#bcBtn").setAttribute("aria-expanded","false");
+// preenche o formulário com os itens de uma favorita ou refeição anterior, sem perder o que já foi digitado
+function useMeal(m){draft.date=$("#mdate").value||draft.date;draft.time=$("#mtime").value;draft.note=$("#mnote").value||m.note||"";draft.type=m.type;draft.items=structuredClone(m.items||[]);fillForm();toast("Preenchido. Ajuste e salve.")}
+function renderYest(){const ms=editing?[]:dayMeals(addDays(day,-1)).filter(m=>m.items?.length);$("#yPick").hidden=!ms.length;
+ $("#yTitle").textContent=day===ymd(new Date())?"Repetir de ontem":"Repetir do dia anterior";
+ $("#yest").innerHTML=ms.map(m=>`<button class="chip" data-y="${esc(m.key)}">${esc((TYPES.find(t=>t[0]===m.type)||TYPES[0])[1])}: ${esc(m.items.map(i=>i.name).join(", ").slice(0,40))}</button>`).join("")}
+$("#yest").onclick=e=>{const b=e.target.closest("[data-y]"),m=b&&S.rows.get(b.dataset.y);if(m)useMeal(m)};
+function fillForm(){refreshFoods();renderFavs();renderYest();$("#bcPanel").hidden=true;$("#bcBtn").setAttribute("aria-expanded","false");
  $("#addTitle").innerHTML=editing?"Editar <em>refeição</em>":"Registrar <em>refeição</em>";
  $("#mtype").innerHTML=TYPES.map(([k,n])=>`<button data-t="${k}" aria-pressed="${draft.type===k}"><svg><use href="#i-${k}"/></svg>${n}</button>`).join("");
  $("#mdate").value=draft.date;$("#mtime").value=draft.time;$("#mnote").value=draft.note||"";
  showPhoto();renderItems();$("#aiNote").textContent=""}
 function showPhoto(){const ph=$("#photo"),img=ph.querySelector("img");if(img)img.remove();if(draft.thumb){const i=new Image();i.src=draft.preview||draft.thumb;i.alt="Foto do prato";ph.prepend(i)}$("#rmPhoto").hidden=!draft.thumb}
 $("#mtype").onclick=e=>{const b=e.target.closest("button");if(!b)return;draft.type=b.dataset.t;$$("#mtype button").forEach(x=>x.setAttribute("aria-pressed",x===b))};
-function lookup(name){const n=name.trim().toLowerCase();const f=FOODS.find(f=>f[0].toLowerCase()===n);if(f)return f;const pr=rows("product").find(p=>String(p.name).toLowerCase()===n);return pr?[pr.name,+pr.kcal,+pr.p,+pr.c,+pr.g]:null}
-function refreshFoods(){$("#foods").innerHTML=[...FOODS.map(f=>f[0]),...rows("product").map(p=>String(p.name))].map(n=>`<option value="${esc(n)}">`).join("")}
-function recalc(it){const f=lookup(it.name);if(!f)return;const q=it.unit==="un"?0:+it.qty;if(!q)return;const k=q/100;it.kcal=Math.round(f[1]*k);it.p=+(f[2]*k).toFixed(1);it.c=+(f[3]*k).toFixed(1);it.g=+(f[4]*k).toFixed(1)}
+// [nome, kcal, p, c, g (por 100), gramas por unidade]; o cadastro do usuário vale mais que a tabela
+function lookup(name){const n=name.trim().toLowerCase();const pr=rows("product").find(p=>String(p.name).toLowerCase()===n);if(pr)return[pr.name,+pr.kcal,+pr.p,+pr.c,+pr.g,+pr.un||0];const f=FOODS.find(f=>f[0].toLowerCase()===n);return f?[...f,UNW[f[0]]||0]:null}
+function refreshFoods(){$("#foods").innerHTML=[...new Set([...rows("product").map(p=>String(p.name)),...FOODS.map(f=>f[0])])].map(n=>`<option value="${esc(n)}">`).join("");renderMine()}
+function recalc(it){const f=lookup(it.name);if(!f)return;const q=it.unit==="un"?it.qty*f[5]:+it.qty;if(!q)return;const k=q/100;it.kcal=Math.round(f[1]*k);it.p=+(f[2]*k).toFixed(1);it.c=+(f[3]*k).toFixed(1);it.g=+(f[4]*k).toFixed(1)}
 function renderItems(){
  $("#items").innerHTML=draft.items.map((it,i)=>`<div class="item" data-i="${i}"><div><label for="n${i}">Item</label><input id="n${i}" list="foods" data-f="name" value="${esc(it.name)}" placeholder="Ex.: arroz branco cozido"></div><div><label for="q${i}">Qtd.</label><input id="q${i}" type="number" inputmode="decimal" data-f="qty" value="${esc(it.qty)}"></div><div><label for="u${i}">Unid.</label><select id="u${i}" data-f="unit">${["g","ml","un"].map(u=>`<option ${it.unit===u?"selected":""}>${u}</option>`).join("")}</select></div><button class="x" data-rm="${i}" aria-label="Remover item">×</button><div class="mx">${[["kcal","kcal"],["p","prot g"],["c","carb g"],["g","gord g"]].map(([k,l])=>`<span>${l} <input type="number" inputmode="decimal" data-f="${k}" value="${esc(it[k])}" aria-label="${l}"></span>`).join("")}</div></div>`).join("");
  renderTot()}
 function renderTot(){const s=sumItems(draft.items);$("#itot").innerHTML=`<strong class="num">${fmt(s.kcal)} kcal</strong><span class="num">P ${fmt(s.p,1)} g</span><span class="num">C ${fmt(s.c,1)} g</span><span class="num">G ${fmt(s.g,1)} g</span>`}
 $("#items").addEventListener("input",e=>{const row=e.target.closest(".item"),f=e.target.dataset.f;if(!row||!f)return;const it=draft.items[+row.dataset.i];
+ // trocar para "un" começa em 1; voltar para g/ml mantém o peso quando a unidade é conhecida
+ if(f==="unit"&&e.target.value!==it.unit){const w=lookup(it.name)?.[5];if(e.target.value==="un")it.qty=1;else if(it.unit==="un"&&w)it.qty=it.qty*w;row.querySelector("[data-f=qty]").value=it.qty}
  it[f]=f==="name"||f==="unit"?e.target.value:(e.target.value===""?"":+e.target.value);
  if(f==="name"||f==="qty"||f==="unit"){const was=it.kcal;recalc(it);if(it.kcal!==was)["kcal","p","c","g"].forEach(k=>row.querySelector(`[data-f=${k}]`).value=it[k])}
  renderTot()});
-$("#items").addEventListener("change",e=>{if(e.target.dataset.f==="unit"){const it=draft.items[+e.target.closest(".item").dataset.i];it.unit=e.target.value}});
 $("#items").onclick=e=>{const b=e.target.closest("[data-rm]");if(b){draft.items.splice(+b.dataset.rm,1);if(!draft.items.length)draft.items.push({name:"",qty:100,unit:"g",kcal:0,p:0,c:0,g:0});renderItems()}};
 $("#addItem").onclick=()=>{draft.items.push({name:"",qty:100,unit:"g",kcal:0,p:0,c:0,g:0});renderItems();$(`#n${draft.items.length-1}`).focus()};
 function shrink(file,max,q){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res({blob:b,url:c.toDataURL("image/jpeg",q)}),"image/jpeg",q)};im.onerror=rej;im.src=u})}
@@ -555,16 +608,23 @@ $("#evoSeg").onclick=e=>{const b=e.target.closest("button");if(b){evoM=b.dataset
 const spRO=new ResizeObserver(()=>renderSpark());spRO.observe(spk);
 $("#sex").onclick=e=>{const b=e.target.closest("button");if(!b)return;$$("#sex button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderStats(readBody())};
 ["input","change"].forEach(ev=>$("#v-corpo").addEventListener(ev,e=>{if(e.target.matches("input,select"))renderStats(readBody())}));
-$("#saveBody").onclick=async()=>{const p=readBody();p.kind="profile";await put("profile",p);if(+p.weight){const t=ymd(new Date());await put("weight-"+t,{kind:"weight",date:t,kg:+p.weight,waist:+p.waist||"",hip:+p.hip||""})}renderStats(p);renderDay();toast("Medidas salvas")};
+$("#saveBody").onclick=async()=>{const p=readBody();p.kind="profile";p.updated=Date.now();await put("profile",p);if(+p.weight){const t=ymd(new Date());await put("weight-"+t,{kind:"weight",date:t,kg:+p.weight,waist:+p.waist||"",hip:+p.hip||""})}renderStats(p);renderDay();toast("Medidas salvas")};
 
 // ---------- RELATÓRIO ----------
 function period(){if(range==="c"){let a=$("#r1").value,b=$("#r2").value;if(!a||!b)return null;if(a>b)[a,b]=[b,a];return[a,b]}const b=ymd(new Date());return[addDays(b,-(+range-1)),b]}
 function daysIn([a,b]){const out=[];for(let d=a;d<=b;d=addDays(d,1))out.push(d);return out}
 function renderRel(){setTimeout(()=>{const pr=period();if(pr)renderPatt(pr)},0);$$("#range button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===range));$("#custom").hidden=range!=="c";
- const pr=period();if(!pr){$("#rtab").innerHTML="";return}
+ const pr=period();if(!pr){$("#rtab").innerHTML="";$("#avgCard").hidden=true;return}
+ renderAvg(pr);
  const ds=daysIn(pr).filter(d=>dayMeals(d).length||S.rows.get("water-"+d));
  const tg=calc(profile()).target;
  $("#rtab").innerHTML=`<tr><th>Dia</th><th class="n">kcal</th><th class="n">P</th><th class="n">C</th><th class="n">G</th><th class="n">Água</th></tr>`+(ds.length?ds.map(d=>{const t=dayTot(d);return`<tr><td>${esc(parseD(d).toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"}))}</td><td class="n num" style="${tg&&t.kcal>tg?"color:var(--terra);font-weight:600":""}">${fmt(t.kcal)}</td><td class="n num">${fmt(t.p)}</td><td class="n num">${fmt(t.c)}</td><td class="n num">${fmt(t.g)}</td><td class="n num">${fmt((S.rows.get("water-"+d)?.ml||0)/1000,1)} L</td></tr>`}).join(""):`<tr><td colspan="6" class="note">Nenhum registro neste período.</td></tr>`)}
+// dia sem registro não conta como zero: comida e água têm cada uma o seu divisor
+function renderAvg(pr){const D=daysIn(pr),meals=D.filter(d=>dayMeals(d).length).map(dayTot),water=D.map(d=>S.rows.get("water-"+d)?.ml||0).filter(Boolean);
+ $("#avgCard").hidden=!meals.length&&!water.length;
+ const av=(X,f,d=0)=>X.length?fmt(X.reduce((s,x)=>s+f(x),0)/X.length,d):"—";
+ $("#ravg").innerHTML=[["Calorias",av(meals,t=>t.kcal),"kcal"],["Proteínas",av(meals,t=>t.p),"g"],["Carboidratos",av(meals,t=>t.c),"g"],["Gorduras",av(meals,t=>t.g),"g"],["Água",av(water,ml=>ml/1000,1),"L"]].map(([t,v,u])=>`<div class="stat"><span>${t}</span><b class="num">${v}${v==="—"?"":" "+u}</b></div>`).join("");
+ $("#avgNote").textContent=`Comida: média de ${meals.length} dia(s) com refeição. Água: ${water.length} dia(s) com registro.`}
 $("#range").onclick=e=>{const b=e.target.closest("button");if(b){range=b.dataset.v;renderRel()}};
 ["#r1","#r2"].forEach(s=>$(s).onchange=renderRel);
 function loadJsPDF(){return window.jspdf?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement("script");s.src="lib/jspdf.umd.min.js";s.onload=res;s.onerror=rej;document.head.append(s)})}
@@ -619,13 +679,13 @@ $("#dfile").onchange=async e=>{const f=e.target.files[0];if(!f)return;const n=f.
  catch(err){dietText="";$("#dnote").textContent=err&&err.msg?err.msg:"Não consegui ler esse arquivo."}
  if(!S.sample)$("#gnote").textContent="A criação do plano precisa do Claude, disponível ao abrir o app pelo claude.ai.";e.target.value=""};
 const num=v=>Math.round(+v||0);
-function cleanPlan(r){const T={cafe:1,almoco:1,jantar:1};return{titulo:String(r.titulo||"Seu plano alimentar"),resumo:String(r.resumo||""),interpretacao:String(r.interpretacao||""),kcal:num(r.kcal_dia),p:num(r.proteina_g),c:num(r.carboidrato_g),g:num(r.gordura_g),
+function cleanPlan(r){const T={cafe:1,almoco:1,lanche:1,jantar:1};return{titulo:String(r.titulo||"Seu plano alimentar"),resumo:String(r.resumo||""),interpretacao:String(r.interpretacao||""),kcal:num(r.kcal_dia),p:num(r.proteina_g),c:num(r.carboidrato_g),g:num(r.gordura_g),
  dias:(Array.isArray(r.dias)?r.dias:[]).slice(0,7).map((d,i)=>({nome:String(d.nome||`Dia ${i+1}`),refeicoes:(Array.isArray(d.refeicoes)?d.refeicoes:[]).filter(m=>T[m.tipo]).map(m=>({tipo:m.tipo,nome:String(m.nome||""),horario:String(m.horario||""),itens:(Array.isArray(m.itens)?m.itens:[]).map(i=>({nome:String(i.nome||""),qtd:String(i.qtd||"")})),kcal:num(m.kcal),p:num(m.p),c:num(m.c),g:num(m.g),preparo:String(m.preparo||"")}))})),
  dicas:(Array.isArray(r.dicas)?r.dicas:[]).map(String).slice(0,8),compras:(Array.isArray(r.compras)?r.compras:[]).map(String).slice(0,60)}}
 $("#genPlan").onclick=async()=>{if(!dietText||!S.sample)return;const b=$("#genPlan");b.disabled=true;$("#gnote").innerHTML='<span class="busy"></span> Claude está montando seu plano (pode levar até 1 minuto)…';
- const p=profile(),c=calc(p),days=+$("#pdays").value;
+ const p=profile(),c=calc(p),days=+$("#pdays").value,snacks=$("#psnacks").checked;
  const perfil=[p.sex==="f"?"mulher":"homem",p.age&&p.age+" anos",p.height&&p.height+" cm",p.weight&&p.weight+" kg",c.tdee&&`gasto diário estimado ${Math.round(c.tdee)} kcal`,c.target&&`meta calculada no app ${Math.round(c.target)} kcal`].filter(Boolean).join(", ")||"não informado";
- const prompt=`Você é um nutricionista brasileiro. Abaixo está a dieta que o paciente recebeu do nutricionista dele, extraída de um documento. O documento pode seguir o modelo do Raiz (seções == META ==, == RESTRIÇÕES ==, uma seção por refeição com horário, itens e substituições). Interprete-a com cuidado (quantidades, horários, listas de substituição, restrições, metas) e crie um cardápio de ${days} dias com APENAS café da manhã, almoço e jantar, fiel ao que a dieta permite e às quantidades prescritas, usando alimentos comuns no Brasil. Se a dieta tiver lanches, não os inclua no cardápio, mas cite-os nas dicas. Varie as refeições entre os dias dentro das substituições permitidas. Se a dieta não indicar calorias, estime com base no perfil.
+ const prompt=`Você é um nutricionista brasileiro. Abaixo está a dieta que o paciente recebeu do nutricionista dele, extraída de um documento. O documento pode seguir o modelo do Raiz (seções == META ==, == RESTRIÇÕES ==, uma seção por refeição com horário, itens e substituições). Interprete-a com cuidado (quantidades, horários, listas de substituição, restrições, metas) e crie um cardápio de ${days} dias com ${snacks?"café da manhã, almoço, lanches e jantar":"APENAS café da manhã, almoço e jantar"}, fiel ao que a dieta permite e às quantidades prescritas, usando alimentos comuns no Brasil. ${snacks?"Inclua os lanches (tipo \"lanche\") nos horários que a dieta indicar, na ordem do dia; se ela não tiver lanches, sugira um ou dois por dia dentro da meta.":"Se a dieta tiver lanches, não os inclua no cardápio, mas cite-os nas dicas."} Varie as refeições entre os dias dentro das substituições permitidas. Se a dieta não indicar calorias, estime com base no perfil.
 Perfil do paciente: ${perfil}.
 Estilo desejado: ${$("#pbudget").value}.
 Preferências e restrições do paciente: ${$("#pprefs").value.trim()||"nenhuma informada"}.
@@ -636,12 +696,12 @@ ${dietText}
 """
 
 Responda só com JSON, sem texto fora dele, neste formato:
-{"titulo":"título curto e acolhedor","resumo":"2 ou 3 frases sobre a estratégia do plano","interpretacao":"o que você entendeu da dieta: meta, restrições, regras principais (até 4 frases)","kcal_dia":number,"proteina_g":number,"carboidrato_g":number,"gordura_g":number,"dias":[{"nome":"Dia 1 · Segunda","refeicoes":[{"tipo":"cafe"|"almoco"|"jantar","nome":"nome do prato","horario":"07:00","itens":[{"nome":"alimento","qtd":"quantidade com medida caseira e gramas, ex.: 2 colheres de sopa (40 g)"}],"kcal":number,"p":number,"c":number,"g":number,"preparo":"uma frase de preparo"}]}],"dicas":["até 6 dicas curtas"],"compras":["lista de compras consolidada da semana, com quantidades"]}`;
+{"titulo":"título curto e acolhedor","resumo":"2 ou 3 frases sobre a estratégia do plano","interpretacao":"o que você entendeu da dieta: meta, restrições, regras principais (até 4 frases)","kcal_dia":number,"proteina_g":number,"carboidrato_g":number,"gordura_g":number,"dias":[{"nome":"Dia 1 · Segunda","refeicoes":[{"tipo":"cafe"|"almoco"|${snacks?'"lanche"|':""}"jantar","nome":"nome do prato","horario":"07:00","itens":[{"nome":"alimento","qtd":"quantidade com medida caseira e gramas, ex.: 2 colheres de sopa (40 g)"}],"kcal":number,"p":number,"c":number,"g":number,"preparo":"uma frase de preparo"}]}],"dicas":["até 6 dicas curtas"],"compras":["lista de compras consolidada da semana, com quantidades"]}`;
  try{const r=await S.sample.json(prompt,{modelTier:"complex"});const plan=cleanPlan(r||{});if(!plan.dias.length)throw 0;
   plan.fonte=dietName;plan.criado=new Date().toISOString();plan.kind="plan";const nk="plan-"+Date.now();await put(nk,plan);planKey=nk;planDay=0;$("#gnote").textContent="Plano criado.";renderPlan();$("#planOut").scrollIntoView({behavior:"smooth"})}
  catch(e){$("#gnote").textContent=e&&e.code==="not_granted"?"O uso do Claude não foi autorizado.":e&&e.code==="rate_limited"?"Muitos pedidos seguidos. Tente de novo em alguns minutos.":"Não consegui criar o plano agora. Tente de novo."}
  b.disabled=false};
-const TN={cafe:"Café da manhã",almoco:"Almoço",jantar:"Jantar"};
+const TN={cafe:"Café da manhã",almoco:"Almoço",lanche:"Lanche",jantar:"Jantar"};
 function renderPlan(){renderShop();const pl=getPlan(),o=$("#planOut");if(!pl||!pl.dias){o.innerHTML=`<div class="empty"><svg><use href="#i-plano"/></svg><p>Seu plano aparece aqui depois que você enviar a dieta.</p></div>`;return}
  planDay=Math.min(planDay,pl.dias.length-1);const d=pl.dias[planDay];
  o.innerHTML=planPicker(pl)+`<div class="card"><h3>${esc(pl.titulo)}</h3><p>${esc(pl.resumo)}</p>${pl.interpretacao?`<p class="note">${esc(pl.interpretacao)}</p>`:""}<div class="tot"><strong class="num">${fmt(pl.kcal)} kcal/dia</strong><span class="num">P ${fmt(pl.p)} g</span><span class="num">C ${fmt(pl.c)} g</span><span class="num">G ${fmt(pl.g)} g</span></div><p class="note">Baseado em “${esc(pl.fonte||"sua dieta")}”, criado em ${esc(new Date(pl.criado||Date.now()).toLocaleDateString("pt-BR"))}.</p>
@@ -664,9 +724,11 @@ const SYM=id=>document.getElementById(id).innerHTML;
 const LOGO=`<svg viewBox="0 0 512 512"><rect width="512" height="512" rx="116" fill="#5c240e"/><g fill="none" stroke="#F3E6CF" stroke-linecap="round" stroke-linejoin="round"><path d="M110 272C136 270 200 279 258 278 318 277 372 268 402 272" stroke-width="20"/><path d="M122 282C128 360 180 404 256 406 334 404 384 358 390 282" stroke-width="20"/><path d="M206 420C236 428 280 428 308 419" stroke-width="16"/><path d="M256 270C252 236 262 200 256 150" stroke-width="16"/><path d="M254 214C214 214 184 186 176 142 222 140 250 170 254 214Z" fill="#9D9167" stroke-width="14"/><path d="M258 182C294 168 326 136 336 96 294 98 264 130 258 182Z" fill="#9D9167" stroke-width="14"/></g></svg>`;
 const WV=`<svg class="wv" viewBox="0 0 1200 40" preserveAspectRatio="none"><path d="M0 22C150 2 300 38 480 24S820 0 1000 18 1150 30 1200 20V40H0z" fill="#F6EEE1"/></svg>`;
 function pages(pl){const foot=(i,n)=>`<div class="band">Raiz · diário de nutrição · plano baseado em “${esc(pl.fonte||"sua dieta")}” · página ${i} de ${n}. Sugestões geradas a partir da sua dieta: confirme ajustes com seu nutricionista.</div>`;
- const n=pl.dias.length+1+(pl.compras.length?1:0),out=[];
+ // no máximo 3 refeições por folha: com lanches o dia continua na página seguinte
+ const parts=pl.dias.flatMap(d=>Array.from({length:Math.ceil(d.refeicoes.length/3)||1},(_,j)=>({d,ms:d.refeicoes.slice(j*3,j*3+3)})));
+ const n=parts.length+1+(pl.compras.length?1:0),out=[];
  out.push(`<div class="pg"><div class="hd"><div class="lg">${LOGO}Raiz</div><h1>${esc(pl.titulo)}</h1>${WV}</div><div class="bd"><div class="st"><div><span>Calorias por dia</span><b>${fmt(pl.kcal)}</b></div><div><span>Proteína</span><b>${fmt(pl.p)} g</b></div><div><span>Carboidrato</span><b>${fmt(pl.c)} g</b></div><div><span>Gordura</span><b>${fmt(pl.g)} g</b></div></div><div class="box"><h2>A estratégia</h2><p>${esc(pl.resumo)}</p>${pl.interpretacao?`<p style="color:#84592B">${esc(pl.interpretacao)}</p>`:""}</div>${pl.dicas.length?`<div class="box"><h2>Dicas</h2><ul>${pl.dicas.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}<div class="box"><h2>A semana</h2><ul>${pl.dias.map(d=>`<li><strong>${esc(d.nome)}:</strong> ${esc(d.refeicoes.map(m=>m.nome).join(" · "))}</li>`).join("")}</ul></div></div>${foot(1,n)}</div>`);
- pl.dias.forEach((d,i)=>{const t=d.refeicoes.reduce((s,m)=>s+m.kcal,0);out.push(`<div class="pg"><div class="hd" style="padding-bottom:58px"><div class="lg" style="font-size:22px">${LOGO.replace("<svg",'<svg style="width:34px;height:34px"')}Raiz</div><h1 style="font-size:40px">${esc(d.nome)}</h1><div style="margin-top:6px;opacity:.9">${fmt(t)} kcal nas três refeições</div>${WV}</div><div class="bd">${d.refeicoes.map(m=>`<div class="box ml"><div class="ic"><svg viewBox="0 0 48 48">${SYM("i-"+m.tipo)}</svg></div><div><div class="t">${TN[m.tipo]}${m.horario?" · "+esc(m.horario):""}</div><h3>${esc(m.nome)}</h3><ul>${m.itens.map(x=>`<li>${esc(x.nome)}${x.qtd?` <span style="color:#84592B">· ${esc(x.qtd)}</span>`:""}</li>`).join("")}</ul>${m.preparo?`<p style="margin:4px 0;font-style:italic">${esc(m.preparo)}</p>`:""}<div class="mm">${fmt(m.kcal)} kcal · proteína ${fmt(m.p)} g · carboidrato ${fmt(m.c)} g · gordura ${fmt(m.g)} g</div></div></div>`).join("")}</div>${foot(i+2,n)}</div>`)});
+ parts.forEach(({d,ms},i)=>{const t=d.refeicoes.reduce((s,m)=>s+m.kcal,0);out.push(`<div class="pg"><div class="hd" style="padding-bottom:58px"><div class="lg" style="font-size:22px">${LOGO.replace("<svg",'<svg style="width:34px;height:34px"')}Raiz</div><h1 style="font-size:40px">${esc(d.nome)}</h1><div style="margin-top:6px;opacity:.9">${fmt(t)} kcal nas ${d.refeicoes.length} refeições</div>${WV}</div><div class="bd">${ms.map(m=>`<div class="box ml"><div class="ic"><svg viewBox="0 0 48 48">${SYM("i-"+m.tipo)}</svg></div><div><div class="t">${TN[m.tipo]}${m.horario?" · "+esc(m.horario):""}</div><h3>${esc(m.nome)}</h3><ul>${m.itens.map(x=>`<li>${esc(x.nome)}${x.qtd?` <span style="color:#84592B">· ${esc(x.qtd)}</span>`:""}</li>`).join("")}</ul>${m.preparo?`<p style="margin:4px 0;font-style:italic">${esc(m.preparo)}</p>`:""}<div class="mm">${fmt(m.kcal)} kcal · proteína ${fmt(m.p)} g · carboidrato ${fmt(m.c)} g · gordura ${fmt(m.g)} g</div></div></div>`).join("")}</div>${foot(i+2,n)}</div>`)});
  if(pl.compras.length)out.push(`<div class="pg"><div class="hd" style="padding-bottom:58px"><div class="lg" style="font-size:22px">${LOGO.replace("<svg",'<svg style="width:34px;height:34px"')}Raiz</div><h1 style="font-size:40px">Lista de <em>compras</em></h1>${WV}</div><div class="bd"><div class="box"><ul class="cols">${pl.compras.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>${foot(n,n)}</div>`);
  return out}
 async function exportPlan(){const pl=getPlan();if(!pl)return;const b=$("#planPdf"),nt=$("#ppNote");b.disabled=true;nt.innerHTML='<span class="busy"></span> Montando o PDF…';
@@ -690,23 +752,112 @@ $("#dpaste").addEventListener("input",e=>{const t=e.target.value.trim();if(t.len
 
 // ---------- BACKUP ----------
 const lastBk=()=>{const m=S.rows.get("meta-backup");$("#bkNote").textContent=m?`Último backup: ${new Date(m.at).toLocaleString("pt-BR")}.`:"Você ainda não fez nenhum backup."};
+const backupData=()=>({app:"raiz",versao:1,criado:new Date().toISOString(),registros:[...S.rows.values()].filter(r=>r.key!=="meta-backup")});
+const parseBk=t=>{const d=JSON.parse(t);if(d.app!=="raiz"||!Array.isArray(d.registros))throw 0;return d.registros};
+const KINDS=new Set(["meal","water","weight","profile","plan","fav","product","progress","fast","fastcur","day","shop","settings"]);
+const valid=r=>r&&typeof r==="object"&&KINDS.has(r.kind)&&typeof r.key==="string"&&r.key.length<=80;
+// o que vem de fora vai para innerHTML: limpa o que a tela não escapa
+function clean(r){for(const f of ["thumb","img"])if(f in r&&!(typeof r[f]==="string"&&(r[f]===""||r[f].startsWith("data:image/"))))r[f]="";
+ if(r.assetId&&!/^[\w-]{1,80}$/.test(String(r.assetId)))r.assetId="";
+ if(r.kind==="fastcur")r.goal=+r.goal||16;
+ if(r.kind==="plan"&&Array.isArray(r.dias))for(const d of r.dias)for(const m of d?.refeicoes||[])if(!Object.hasOwn(TN,m.tipo))m.tipo="almoco";
+ return r}
+const medidasDiferentes=(a,b)=>["sex","act","goal",...BF].some(k=>String(a[k]??"")!==String(b[k]??""));
 $("#bkSave").onclick=async()=>{const nt=$("#bkNote");if(!S.downloads){nt.textContent="Este visualizador não permite baixar arquivos. Abra o app pelo claude.ai.";return}
- const data={app:"raiz",versao:1,criado:new Date().toISOString(),registros:[...S.rows.values()].filter(r=>r.key!=="meta-backup")};
+ const data=backupData();
  const blob=new Blob([JSON.stringify(data)],{type:"application/json"}),fn=`raiz-backup-${ymd(new Date())}.json`;
  try{await S.downloads.save({filename:fn,data:blob});await put("meta-backup",{kind:"meta",at:new Date().toISOString()});lastBk();nt.textContent+=` ${fmt(data.registros.length)} registros salvos em ${fn}.`}catch(e){nt.textContent="Download cancelado."}};
 $("#bkLoad").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const nt=$("#bkNote");
- try{const d=JSON.parse(await f.text());if(d.app!=="raiz"||!Array.isArray(d.registros))throw 0;
-  const ok=new Set(["meal","water","weight","profile","plan","fav","product","progress","fast","fastcur","day","shop","settings"]);let n=0;
-  for(const r of d.registros){if(!r||typeof r!=="object"||!ok.has(r.kind)||typeof r.key!=="string"||r.key.length>80)continue;
-   if(r.kind==="profile"||r.kind==="plan"){if(S.rows.has(r.key)&&r.kind==="profile")continue}
-   for(const f of ["thumb","img"])if(f in r&&!(typeof r[f]==="string"&&(r[f]===""||r[f].startsWith("data:image/"))))r[f]="";if(r.assetId&&!/^[\w-]{1,80}$/.test(String(r.assetId)))r.assetId="";
-   await put(r.key,r);n++}
-  nt.textContent=`Backup restaurado: ${fmt(n)} registros importados.`;renderDay()}
+ try{const list=parseBk(await f.text());let n=0,offer=null,newer=false;
+  for(const r of list){if(!valid(r))continue;
+   // medidas: o backup mais recente substitui; sem como saber (ou mais antigo), pergunta
+   if(r.kind==="profile"&&S.rows.has(r.key)){const cur=S.rows.get(r.key),a=+r.updated||0,b=+cur.updated||0;
+    if(!medidasDiferentes(r,cur))continue;
+    if(a&&b&&a>b)newer=true;else{offer=r;continue}}
+   await put(r.key,clean(r));n++}
+  nt.textContent=`Backup restaurado: ${fmt(n)} registros importados.`+(newer?" Medidas atualizadas com as do backup, que eram mais recentes.":"");renderDay();
+  if(offer){const b=document.createElement("button");b.className="btn ghost sm";b.textContent="Substituir minhas medidas pelas do backup";
+   b.onclick=async()=>{await put(offer.key,{...offer,updated:Date.now()});renderDay();nt.textContent="Medidas substituídas pelas do backup."};
+   nt.append(" As medidas do backup são diferentes das atuais e foram mantidas as atuais. ",b)}}
  catch{nt.textContent="Esse arquivo não é um backup do Raiz."}};
 $("#cpUrl").onclick=async()=>{try{await navigator.clipboard.writeText($("#appUrl").textContent);$("#scNote").textContent="Link do Raiz copiado."}catch{$("#scNote").textContent="Não consegui copiar; selecione o link acima."}};
-$("#bkCopy").onclick=async()=>{const nt=$("#scNote");const data={app:"raiz",versao:1,criado:new Date().toISOString(),registros:[...S.rows.values()].filter(r=>r.key!=="meta-backup")};
+$("#bkCopy").onclick=async()=>{const nt=$("#scNote");const data=backupData();
  try{await navigator.clipboard.writeText(JSON.stringify(data));await put("meta-backup",{kind:"meta",at:new Date().toISOString()});nt.textContent=`Backup copiado (${fmt(data.registros.length)} registros). Agora rode o atalho “Salvar backup Raiz”.`}
  catch{nt.textContent="Não consegui copiar. Use “Baixar backup” e salve em Arquivos."}};
+
+// ---------- MESCLAR ----------
+// quantos campos preenchidos o registro tem, para decidir qual é o mais completo
+const filled=v=>v&&typeof v==="object"?Object.values(v).reduce((n,x)=>n+filled(x),0):v?1:0;
+// devolve o registro a gravar, ou null para manter o atual
+function mergeRec(r){const cur=S.rows.get(r.key);
+ if(r.kind==="fastcur"&&S.rows.has("fast-"+r.start))return null; // jejum já encerrado aqui
+ if(!cur)return r;
+ if(r.kind==="water")return(+r.ml||0)>(+cur.ml||0)?r:null;
+ if(r.kind==="meal"||r.kind==="day")return filled(r)>filled(cur)?r:null;
+ if(r.kind==="weight"){const add=["kg","waist","hip"].filter(k=>!cur[k]&&r[k]);return add.length?{...cur,...Object.fromEntries(add.map(k=>[k,r[k]]))}:null}
+ if(r.kind==="plan")return String(r.criado||"")>String(cur.criado||"")?r:null;
+ if(r.kind==="profile"){const a=+r.updated||0;if(a<=(+cur.updated||0)||!medidasDiferentes(r,cur))return null;
+  if(confirm("O backup tem medidas mais recentes que as deste aparelho. Substituir as suas medidas?"))return r;
+  put(r.key,{...cur,updated:a});return null} // recusou: não pergunta de novo por esta versão
+ return null}
+async function merge(list){let n=0,changed=false;
+ // primeiro as exclusões: vale a marca mais recente de cada chave
+ const t=tombs();
+ for(const x of list)if(x?.kind==="deleted")for(const[k,v]of Object.entries(x.keys||{}))if(k.length<=80&&Math.abs(v)>Math.abs(t[k]||0)){t[k]=+v;changed=true}
+ if(changed)await saveTombs(t);
+ for(const[k,v]of Object.entries(t))if(v>0&&S.rows.has(k)){await del(k,false);n++}
+ for(const x of list){if(!valid(x)||t[x.key]>0)continue;const r=mergeRec(clean(x));if(r){await put(r.key,r);n++}}
+ const fc=fastCur();if(fc&&S.rows.has("fast-"+fc.start)){await del("fast-current");n++} // encerrado em outro aparelho
+ if(n){applyTheme(settings().theme||"auto");renderDay();renderBody();renderPlan();if($("#v-rel").classList.contains("on"))renderRel()}
+ return n}
+const nMerged=n=>`${fmt(n)} ${n===1?"registro mesclado":"registros mesclados"}.`;
+$("#bkMerge").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const nt=$("#bkNote");
+ let list;try{list=parseBk(await f.text())}catch{nt.textContent="Esse arquivo não é um backup do Raiz.";return}
+ nt.textContent=nMerged(await merge(list))};
+
+// ---------- ARQUIVO NO PC (auto-save) ----------
+let fsFile=null,fsTimer=0;
+const fsDb=(mode,fn)=>new Promise((res,rej)=>{const rq=indexedDB.open("raiz-fs",1);rq.onupgradeneeded=()=>rq.result.createObjectStore("h");rq.onerror=()=>rej(rq.error);
+ rq.onsuccess=()=>{const db=rq.result,t=db.transaction("h",mode),q=fn(t.objectStore("h"));t.oncomplete=()=>{db.close();res(q.result)};t.onabort=()=>{db.close();rej(t.error)}}});
+const fsGranted=async()=>await fsFile.queryPermission({mode:"readwrite"})==="granted";
+async function fsWrite(){if(!fsFile)return;const nt=$("#fsNote");
+ try{const ok=await fsGranted();$("#fsAuth").hidden=ok;
+  if(!ok){nt.textContent=`Auto-save em ${fsFile.name} pausado: toque em Reautorizar.`;return}
+  const w=await fsFile.createWritable();await w.write(JSON.stringify(backupData()));await w.close();
+  nt.textContent=`Último salvamento em ${fsFile.name}: ${new Date().toLocaleTimeString("pt-BR")}.`}
+ catch{nt.textContent="Não consegui gravar no arquivo. Vincule o arquivo de novo."}}
+// chamado por persist() a cada mudança em S.rows
+function autoSave(){if(!fsFile)return;clearTimeout(fsTimer);fsTimer=setTimeout(fsWrite,3000)}
+$("#fsLink").onclick=async()=>{let h;
+ try{h=await showSaveFilePicker({suggestedName:"raiz-backup.json",types:[{description:"Backup do Raiz",accept:{"application/json":[".json"]}}]})}
+ catch(e){if(e.name!=="AbortError")$("#fsNote").textContent="Este visualizador não permite vincular arquivos. Abra o app direto no navegador.";return}
+ fsFile=h;try{await fsDb("readwrite",s=>s.put(h,"file"))}catch{}fsWrite()};
+$("#fsAuth").onclick=async()=>{try{await fsFile.requestPermission({mode:"readwrite"})}catch{}fsWrite()};
+async function fsInit(){if(!window.showSaveFilePicker)return;$("#fsBox").hidden=false;
+ try{fsFile=await fsDb("readonly",s=>s.get("file"))||null}catch{}fsWrite()}
+
+// ---------- NUVEM (Gist do GitHub) ----------
+const GH="https://api.github.com/gists",GHF="raiz-backup.json";
+const lsGet=k=>{try{return localStorage.getItem(k)||""}catch{return""}};
+const gh=async(url,opt={})=>{const r=await fetch(url,{...opt,cache:"no-store",headers:{Authorization:"Bearer "+lsGet("raiz-gh-token"),Accept:"application/vnd.github+json"}});if(!r.ok)throw r.status;return r.json()};
+function ghShow(){$("#ghToken").value=lsGet("raiz-gh-token");$("#ghGist").value=lsGet("raiz-gh-gist");$("#ghCopy").hidden=!lsGet("raiz-gh-gist")}
+let ghBusy=false;
+// manual=false (ao abrir o app): nenhuma mensagem de erro
+async function ghRun(manual){const nt=$("#ghNote"),say=t=>{if(manual)nt.textContent=t};
+ if(!lsGet("raiz-gh-token"))return say("Cole o token para sincronizar.");
+ if(!navigator.onLine)return say("Sem conexão.");
+ if(ghBusy)return;ghBusy=true;say("Sincronizando…");
+ try{let id=lsGet("raiz-gh-gist"),n=0;
+  const files=()=>({[GHF]:{content:JSON.stringify(backupData())}});
+  if(!id){const g=await gh(GH,{method:"POST",body:JSON.stringify({description:"Backup do Raiz",public:false,files:files()})});localStorage.setItem("raiz-gh-gist",g.id);ghShow()}
+  else{const url=GH+"/"+encodeURIComponent(id),g=await gh(url);if(g.public!==false)throw"public";
+   const f=g.files[GHF];if(f){let t=f.content;if(f.truncated){const r=await fetch(f.raw_url,{cache:"no-store"});if(!r.ok)throw r.status;t=await r.text()}n=await merge(parseBk(t))}
+   await gh(url,{method:"PATCH",body:JSON.stringify({files:files()})})}
+  nt.textContent=`Sincronizado às ${new Date().toLocaleTimeString("pt-BR")}. ${nMerged(n)}`}
+ catch(e){say(e===401?"Token inválido ou vencido.":e===404?"Gist não encontrado. Confira o ID e a permissão gist do token.":e==="public"?"Esse Gist é público. Use um secreto ou deixe o ID vazio.":"Não consegui sincronizar agora.")}
+ finally{ghBusy=false}}
+$("#ghSync").onclick=()=>{try{for(const[id,k]of [["ghToken","raiz-gh-token"],["ghGist","raiz-gh-gist"]]){const v=$("#"+id).value.trim().split("/").pop();v?localStorage.setItem(k,v):localStorage.removeItem(k)}}catch{}ghShow();ghRun(true)};
+$("#ghCopy").onclick=async()=>{try{await navigator.clipboard.writeText(lsGet("raiz-gh-gist"));$("#ghNote").textContent="ID copiado."}catch{$("#ghNote").textContent="Não consegui copiar; selecione o ID acima."}};
 
 // ---------- AJUSTES, TEMA ----------
 const settings=()=>S.rows.get("settings")||{kind:"settings"};
@@ -714,6 +865,10 @@ const VT=document.documentElement.dataset.theme;let forcedTheme=null;
 function applyTheme(t){const r=document.documentElement;forcedTheme=t==="light"||t==="dark"?t:null;if(forcedTheme)r.dataset.theme=forcedTheme;else if(VT)r.dataset.theme=VT;else delete r.dataset.theme}
 const thObs=new MutationObserver(()=>{if(forcedTheme&&document.documentElement.dataset.theme!==forcedTheme)document.documentElement.dataset.theme=forcedTheme});thObs.observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 try{applyTheme(localStorage.getItem("raiz-theme")||"auto")}catch{}
+$("#themeBtn").onclick=()=>{const cur=document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"),theme=cur==="dark"?"light":"dark";
+ applyTheme(theme);try{localStorage.setItem("raiz-theme",theme)}catch{}
+ $$("#themeSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===theme));
+ put("settings",{...settings(),theme})};
 const SETF=[["gP","mp"],["gC","mc"],["gG","mg"],["gW","water"],["gCup","cup"]];
 function renderSet(){const st=settings();SETF.forEach(([id,k])=>$("#"+id).value=st[k]??"");$$("#themeSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===(st.theme||"auto")))}
 $("#themeSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;$$("#themeSeg button").forEach(x=>x.setAttribute("aria-pressed",x===b));applyTheme(b.dataset.t)};
@@ -735,10 +890,24 @@ $("#favs").onclick=async e=>{const b=e.target.closest("[data-f1]");if(!b)return;
  await put(k,{kind:"meal",type:f.type,date:day,time:`${pad(n.getHours())}:${pad(n.getMinutes())}`,items:structuredClone(f.items||[]),note:f.note||"",thumb:"",assetId:""});
  f.uses=(f.uses||0)+1;put(f.key,f);renderDay();toastAct(`${f.name} registrado`,"Desfazer",()=>{del(k);renderDay()})};
 $("#favs2").onclick=e=>{const a=e.target.closest("[data-f2]"),d=e.target.closest("[data-fdel]");
- if(a){const f=S.rows.get(a.dataset.f2);if(!f)return;draft.type=f.type;draft.items=structuredClone(f.items||[]);if(f.note&&!draft.note)draft.note=f.note;fillForm();toast("Preenchido. Ajuste e salve.")}
+ if(a){const f=S.rows.get(a.dataset.f2);if(f)useMeal(f)}
  if(d){if(d.dataset.sure){del(d.dataset.fdel);renderFavs()}else{d.dataset.sure=1;d.textContent="?";setTimeout(()=>{d.dataset.sure="";d.textContent="×"},3000)}}};
 function toastAct(text,label,fn){const m=$("#msg");m.textContent=text+" ";const b=document.createElement("button");b.textContent=label;b.style.cssText="pointer-events:auto;background:none;border:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer";m.append(b);m.style.pointerEvents="auto";m.classList.add("on");clearTimeout(toast.t);
  const close=()=>{m.classList.remove("on");m.style.pointerEvents="none"};toast.t=setTimeout(close,5000);b.onclick=()=>{fn();close()}}
+
+// ---------- MEUS ALIMENTOS ----------
+const MYF=[["myK","kcal"],["myP","p"],["myC","c"],["myG","g"],["myW","un"]];
+let myKey=null;
+function renderMine(){$("#mine").innerHTML=rows("product").sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(p=>`<span class="chip"><button class="chip" style="border:0;padding:0;min-height:0;background:none" data-my="${esc(p.key)}">${esc(p.name)}</button><button class="x2" data-mydel="${esc(p.key)}" aria-label="Remover alimento">×</button></span>`).join("")}
+function fillMine(p){myKey=p?.key||null;$("#myName").value=p?.name||"";$("#myUnit").value=p?.unit==="ml"?"ml":"g";MYF.forEach(([id,k])=>$("#"+id).value=p?.[k]||(p&&k!=="un"?0:""))}
+$("#mine").onclick=async e=>{const a=e.target.closest("[data-my]"),d=e.target.closest("[data-mydel]");
+ if(a)fillMine(S.rows.get(a.dataset.my));
+ if(d){if(d.dataset.sure){const k=d.dataset.mydel;await del(k);if(myKey===k)fillMine();refreshFoods()}else{d.dataset.sure=1;d.textContent="?";setTimeout(()=>{d.dataset.sure="";d.textContent="×"},3000)}}};
+$("#mySave").onclick=async()=>{const name=$("#myName").value.trim();if(!name||$("#myK").value===""){toast("Informe o nome e as kcal");return}
+ // mesmo nome = mesmo alimento, para não duplicar
+ const k=myKey||rows("product").find(p=>String(p.name).toLowerCase()===name.toLowerCase())?.key||"prod-"+Date.now();
+ const p={...S.rows.get(k),kind:"product",name,unit:$("#myUnit").value};MYF.forEach(([id,f])=>p[f]=Math.max(0,+$("#"+id).value||0));
+ await put(k,p);fillMine();refreshFoods();toast("Alimento salvo")};
 
 // ---------- CÓDIGO DE BARRAS ----------
 let bcCode="";
@@ -765,7 +934,7 @@ $("#bcLabel").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(
   if(!r||r.kcal===undefined)throw 0;const cur=$("#bcName").value.trim();fillProd({name:cur||String(r.nome||""),unit:r.unid,kcal:+r.kcal||0,p:+r.p||0,c:+r.c||0,g:+r.g||0});nt.textContent="Valores lidos da tabela. Confira e salve."}
  catch{nt.textContent="Não consegui ler a tabela. Tente outra foto, mais reta e de perto, ou digite os valores."}};
 $("#bcAdd").onclick=async()=>{const name=$("#bcName").value.trim();if(!name){toast("Dê um nome ao produto");return}
- const p={kind:"product",code:bcCode,name,unit:$("#bcUnit").value,kcal:+$("#bcK").value||0,p:+$("#bcP").value||0,c:+$("#bcC").value||0,g:+$("#bcG").value||0},k="prod-"+(bcCode||Date.now());await put(k,p);
+ const p={kind:"product",code:bcCode,name,unit:$("#bcUnit").value,kcal:+$("#bcK").value||0,p:+$("#bcP").value||0,c:+$("#bcC").value||0,g:+$("#bcG").value||0},k="prod-"+(bcCode||Date.now());await put(k,{...S.rows.get(k),...p});
  const q=+$("#bcQty").value||100,f=q/100,it={name,qty:q,unit:p.unit,kcal:Math.round(p.kcal*f),p:+(p.p*f).toFixed(1),c:+(p.c*f).toFixed(1),g:+(p.g*f).toFixed(1)};
  const empty=draft.items.findIndex(i=>!i.name.trim());if(empty>=0)draft.items[empty]=it;else draft.items.push(it);renderItems();refreshFoods();
  $("#bcPanel").hidden=true;$("#bcBtn").setAttribute("aria-expanded","false");$("#bcForm").hidden=true;$("#bcNote").textContent="";$("#bcCode").value="";bcCode="";toast("Produto salvo e adicionado")};
@@ -847,9 +1016,10 @@ $("#shopOut").addEventListener("click",async e=>{const st=shopState(),t=e.target
 // ---------- PWA (só fora do claude.ai) ----------
 if("serviceWorker" in navigator&&!/claude/i.test(location.hostname)&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 // ---------- início ----------
-renderDay();
+document.body.inert=true; // nada é editável antes de os dados carregarem
 $("#storeNote").textContent="Conectando à sua conta…";
 (async()=>{
+ await loadLocal();document.body.inert=false;renderDay();
  const cl=window.claude;if(!cl||!cl.use){S.downloads={save:async({filename,data})=>{const u=URL.createObjectURL(data),l=document.createElement("a");l.href=u;l.download=filename;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}};$("#pdfNote").textContent="";$("#storeNote").textContent="Dados guardados neste aparelho (navegador).";return}
  const[db,user,assets,sample,downloads]=await Promise.all(["db","user","assets","sample","downloads"].map(n=>cl.use(n).catch(()=>null)));
  S.assets=assets;S.sample=sample;if(sample&&dietText)$("#genPlan").disabled=false;S.downloads=downloads;$("#aiBtn").hidden=!sample;
@@ -860,10 +1030,10 @@ $("#storeNote").textContent="Conectando à sua conta…";
   const list=Array.isArray(snap)?snap:(snap&&(snap.docs||snap.items||snap.rows))||[];
   const remote=new Map();for(const d of list){const v=typeof d.data==="function"?d.data():(d.data&&typeof d.data==="object"?d.data:d);const k=v.key||d.id;if(k)remote.set(k,{...v,key:k})}
   if(!remote.size)for(const[k,v]of S.rows){try{await S.col.doc(k).set(v)}catch{}remote.set(k,v)}
-  S.rows=remote;lsSave();applyTheme(settings().theme||"auto");$("#storeNote").textContent="Sincronizado com sua conta Claude: abra em qualquer aparelho.";renderDay();if($("#v-corpo").classList.contains("on"))renderBody();if($("#v-plano").classList.contains("on"))renderPlan()}
+  S.rows=remote;persist(s=>{s.clear();for(const[k,v]of remote)s.put(v,k)});applyTheme(settings().theme||"auto");$("#storeNote").textContent="Sincronizado com sua conta Claude: abra em qualquer aparelho.";renderDay();if($("#v-corpo").classList.contains("on"))renderBody();if($("#v-plano").classList.contains("on"))renderPlan()}
   catch(e){S.col=null;$("#storeNote").textContent="Dados guardados neste aparelho."}}
  else $("#storeNote").textContent="Dados guardados neste aparelho.";
-})();
+})().finally(()=>{fsInit();ghShow();ghRun(false)});
 }
 </script>
 </body>
